@@ -18,14 +18,34 @@ h1{font-size:1.4rem;margin:0 0 4px}
 .tabs{display:flex;gap:8px;margin-bottom:12px}
 .tabs button{flex:1;padding:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:1rem;cursor:pointer}
 .tabs button.on{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:560px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+table{width:100%;border-collapse:collapse}
 th{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);text-align:left;padding:4px 6px}
 td{padding:4px 6px}
-input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:1rem}
+input[type=number]{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:1rem}
 .calc{color:var(--mute);font-size:.88rem;white-space:nowrap}
 .sq{font-weight:600;white-space:nowrap}
 .x{border:0;background:none;color:var(--mute);font-size:1.3rem;cursor:pointer;padding:4px 8px}
+@media(max-width:600px){
+  .card{padding:10px}
+  thead{display:none}
+  table,tbody{display:block;width:100%}
+  tr{display:grid;grid-template-columns:1fr 1fr .8fr auto;grid-template-areas:"l w n x" "c c s s";gap:0 8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+  tr:first-child{padding-top:2px}
+  tr:last-child{border-bottom:0;padding-bottom:2px}
+  td{display:block;padding:0;min-width:0}
+  td[data-label]::before{content:attr(data-label);display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);margin-bottom:3px;white-space:nowrap}
+  td.td-l{grid-area:l}
+  td.td-w{grid-area:w}
+  td.td-n{grid-area:n}
+  td.td-x{grid-area:x;padding-bottom:4px}
+  td.td-c{grid-area:c;margin-top:6px;white-space:normal}
+  td.td-s{grid-area:s;margin-top:6px;text-align:right;white-space:normal}
+  td.td-s:empty,td.td-c:empty{display:none}
+  td.td-s:not(:empty)::after{content:" sq ft";font-weight:400;color:var(--mute);font-size:.82rem}
+  input[type=number]{padding:9px 8px}
+  .x{padding:4px 6px}
+}
 .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
 .add{padding:10px 16px;border:1px dashed var(--acc);background:none;color:var(--acc);border-radius:10px;font-size:1rem;cursor:pointer}
 label.chk{display:flex;gap:8px;align-items:center;font-size:.92rem}
@@ -71,11 +91,11 @@ function render(){
   var tb=$("rows"); tb.innerHTML="";
   rows.forEach(function(r,i){
     var tr=document.createElement("tr");
-    tr.innerHTML='<td><input type="number" inputmode="decimal" min="0" step="any" data-k="l" data-i="'+i+'" value="'+r.l+'"></td>'+
-    '<td><input type="number" inputmode="decimal" min="0" step="any" data-k="w" data-i="'+i+'" value="'+r.w+'"></td>'+
-    '<td><input type="number" inputmode="numeric" min="1" step="1" data-k="n" data-i="'+i+'" value="'+r.n+'"></td>'+
-    '<td class="calc" id="c'+i+'"></td><td class="sq" id="s'+i+'"></td>'+
-    '<td><button class="x" data-d="'+i+'" aria-label="Remove row">×</button></td>';
+    tr.innerHTML='<td class="td-l" data-label="Len (in)"><input type="number" inputmode="decimal" min="0" step="any" data-k="l" data-i="'+i+'" value="'+r.l+'"></td>'+
+    '<td class="td-w" data-label="Wid (in)"><input type="number" inputmode="decimal" min="0" step="any" data-k="w" data-i="'+i+'" value="'+r.w+'"></td>'+
+    '<td class="td-n" data-label="Pcs"><input type="number" inputmode="numeric" min="1" step="1" data-k="n" data-i="'+i+'" value="'+r.n+'"></td>'+
+    '<td class="calc td-c" id="c'+i+'"></td><td class="sq td-s" id="s'+i+'"></td>'+
+    '<td class="td-x"><button class="x" data-d="'+i+'" aria-label="Remove row">×</button></td>';
     tb.appendChild(tr);
   });
   calc();
