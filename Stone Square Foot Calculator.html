@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stone Square Foot Calculator</title>
+<meta name="claude:search" content="Calculator for marble, granite and kota stone dealers. Enter length, width in inches and number of pieces; it rounds up in 3 inch steps for granite and marble or 6 inch steps for kota and gives total square feet. Also known as a stone sq ft or foot billing calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mute:#6b7280;--line:#e2ded4;--acc:#9a5b1f;--accink:#fff;--soft:#f3e9dc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#222427;--ink:#ecebe7;--mute:#9aa0a6;--line:#37393d;--acc:#d9a066;--accink:#1b1b1b;--soft:#33291f}}
+:root[data-theme="dark"]{--bg:#17181a;--card:#222427;--ink:#ecebe7;--mute:#9aa0a6;--line:#37393d;--acc:#d9a066;--accink:#1b1b1b;--soft:#33291f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:760px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:.92rem}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;padding:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:1rem;cursor:pointer}
+.tabs button.on{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);text-align:left;padding:4px 6px}
+td{padding:4px 6px}
+input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:1rem}
+.calc{color:var(--mute);font-size:.88rem;white-space:nowrap}
+.sq{font-weight:600;white-space:nowrap}
+.x{border:0;background:none;color:var(--mute);font-size:1.3rem;cursor:pointer;padding:4px 8px}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.add{padding:10px 16px;border:1px dashed var(--acc);background:none;color:var(--acc);border-radius:10px;font-size:1rem;cursor:pointer}
+label.chk{display:flex;gap:8px;align-items:center;font-size:.92rem}
+.total{background:var(--soft);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.total b{font-size:1.7rem;color:var(--acc)}
+.note{color:var(--mute);font-size:.82rem;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Stone Foot Calculator</h1>
+<p class="sub">Enter size in inches. Result comes in square feet.</p>
+
+<div class="tabs">
+  <button id="tg" class="on">Granite / Marble (3" gap)</button>
+  <button id="tk">Kota (6" gap)</button>
+</div>
+
+<div class="card">
+<table>
+<thead><tr><th>Length (in)</th><th>Width (in)</th><th>Pieces</th><th>Counted size</th><th>Sq ft</th><th></th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+
+<div class="row2">
+  <button class="add" id="add">+ Add row</button>
+    <button class="add" id="clr" style="margin-left:auto">Clear all</button>
+</div>
+
+<div class="row2"><label class="chk" for="rate">Rate per sq ft (₹)</label><input type="number" id="rate" inputmode="decimal" min="0" step="any" placeholder="e.g. 85" style="max-width:160px"></div>
+<div class="total"><span>Total area</span><b id="tot">0.00 sq ft</b></div>
+<div class="total" style="margin-top:10px"><span>Total amount</span><b id="amt">₹0.00</b></div>
+<p class="note" id="note"></p>
+</main>
+
+<script>
+var gap=3, rows=[{l:"",w:"",n:1}];
+var $=function(i){return document.getElementById(i)};
+function up(v){return v>0?Math.ceil(v/gap)*gap:0}
+function fmt(x){return x.toFixed(2)}
+function render(){
+  var tb=$("rows"); tb.innerHTML="";
+  rows.forEach(function(r,i){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><input type="number" inputmode="decimal" min="0" step="any" data-k="l" data-i="'+i+'" value="'+r.l+'"></td>'+
+    '<td><input type="number" inputmode="decimal" min="0" step="any" data-k="w" data-i="'+i+'" value="'+r.w+'"></td>'+
+    '<td><input type="number" inputmode="numeric" min="1" step="1" data-k="n" data-i="'+i+'" value="'+r.n+'"></td>'+
+    '<td class="calc" id="c'+i+'"></td><td class="sq" id="s'+i+'"></td>'+
+    '<td><button class="x" data-d="'+i+'" aria-label="Remove row">×</button></td>';
+    tb.appendChild(tr);
+  });
+  calc();
+}
+function calc(){
+  var rl=true, total=0;
+  rows.forEach(function(r,i){
+    var l=parseFloat(r.l)||0, w=parseFloat(r.w)||0, n=parseFloat(r.n)||0;
+    var lc=rl?up(l):l, wc=up(w);
+    var sq=(lc*wc/144)*n; total+=sq;
+    $("c"+i).textContent=(l||w)?(lc+" × "+wc+" in"):"";
+    $("s"+i).textContent=sq?fmt(sq):"";
+  });
+  $("tot").textContent=fmt(total)+" sq ft";
+  var rate=parseFloat($("rate").value)||0, area=Math.round(total*100)/100;
+  $("amt").textContent="₹"+(area*rate).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+  $("note").textContent="Width is rounded up in "+gap+" inch steps"+(rl?" and length too":"")+". Sq ft = counted length × counted width ÷ 144 × pieces.";
+}
+$("rate").addEventListener("input",calc);
+$("rows").addEventListener("input",function(e){
+  var t=e.target; if(!t.dataset.k)return;
+  rows[+t.dataset.i][t.dataset.k]=t.value; calc();
+});
+$("rows").addEventListener("click",function(e){
+  var d=e.target.dataset.d; if(d===undefined)return;
+  rows.splice(+d,1); if(!rows.length)rows.push({l:"",w:"",n:1}); render();
+});
+$("add").onclick=function(){rows.push({l:"",w:"",n:1});render()};
+$("clr").onclick=function(){rows=[{l:"",w:"",n:1}];render()};
+function setGap(g){gap=g;$("tg").className=g===3?"on":"";$("tk").className=g===6?"on":"";calc()}
+$("tg").onclick=function(){setGap(3)};
+$("tk").onclick=function(){setGap(6)};
+render();
+</script>
+</body>
+</html>
